@@ -5,12 +5,12 @@ const { loadPyodide } = require('pyodide');
 
 async function loadEngine() {
   const python = await loadPyodide();
-  python.FS.writeFile('/ates_bcos_v4_5.py', await readFile(path.join(__dirname, 'ates_bcos_v4_5.py')));
+  python.FS.writeFile('/ates_bcos_v4_7_1.py', await readFile(path.join(__dirname, 'ates_bcos_v4_7_1.py')));
   python.runPython(`
 import sys
 import json
 sys.path.insert(0, '/')
-import ates_bcos_v4_5 as engine
+import ates_bcos_v4_7_1 as engine
 
 def workbench_analyze(raw):
     try:
