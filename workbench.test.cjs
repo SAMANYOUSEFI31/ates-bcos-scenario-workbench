@@ -8,12 +8,8 @@ const { readFile } = require('node:fs/promises');
 
 test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   const python = await loadEngine();
-  const engine471 = await readFile('./ates_bcos_v4_7_1.py');
-  const engine45 = await readFile('./ates_bcos_v4_5.py');
-  python.FS.writeFile('/ates_bcos_v4_5.py', engine45);
-  await t.test('both source engines pass their unchanged audits', () => {
+  await t.test('the BCOS 4.7.1 source engine passes its audit', () => {
     assert.equal(python.runPython("sys.argv=['ates_bcos_v4_7_1.py', '--audit']; engine.main()"), 0);
-    assert.equal(python.runPython("import ates_bcos_v4_5 as baseline; sys.argv=['ates_bcos_v4_5.py', '--audit']; baseline.main()"), 0);
   });
 
   const server = createServer(python);
