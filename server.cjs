@@ -44,16 +44,12 @@ function json(res, status, data) {
 
 function createServer(python) {
   const analyze = python.globals.get('workbench_analyze');
-  const sample = python.runPython('json.dumps(engine.SAMPLE, allow_nan=False)');
   const server = http.createServer(async (req, res) => {
     const pathname = req.url.split('?')[0];
     try {
       if (req.method === 'GET' && Object.hasOwn(assets, pathname)) {
         const [file, type] = assets[pathname];
         return respond(res, 200, type, await readFile(path.join(__dirname, file)));
-      }
-      if (req.method === 'GET' && pathname === '/api/sample') {
-        return respond(res, 200, 'application/json', sample);
       }
       if (req.method === 'POST' && pathname === '/api/analyze') {
         if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
