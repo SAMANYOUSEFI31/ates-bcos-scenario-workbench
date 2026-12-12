@@ -124,10 +124,9 @@ button.primary:hover:not(:disabled) { background: var(--accent-strong); }
 .context-note { margin-inline-start: auto; color: var(--muted); font-size: .78rem; }
 .toolbar { margin-block: 12px; }
 .controls { justify-content: flex-start; flex-wrap: wrap; }
-.sample-button { color: var(--accent-strong); border-color: #b4cfc0; background: var(--accent-soft); }
 .analyze-button { min-width: 172px; min-height: 46px; box-shadow: 0 2px 0 rgba(16, 84, 64, .15); }
 .analyze-button span { margin-inline-end: 5px; font-size: 1.15rem; }
-.notice, .synthetic {
+.notice {
   margin: 10px 0;
   border: 1px solid #c1d8cb;
   border-radius: 7px;
@@ -136,13 +135,12 @@ button.primary:hover:not(:disabled) { background: var(--accent-strong); }
   font-size: .88rem;
 }
 .notice.error { color: var(--error); border-color: #e3b8b3; background: var(--error-bg); }
-.synthetic { color: #6e4a16; border-color: #e8d2a7; background: var(--warn-bg); font-weight: 700; }
 
 .workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .93fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 17px;
+  gap: clamp(12px, 1.4vw, 20px);
 }
 .decision-stack, .input-stack { display: grid; min-width: 0; gap: 16px; }
 .panel {
@@ -153,7 +151,7 @@ button.primary:hover:not(:disabled) { background: var(--accent-strong); }
   background: var(--paper);
   box-shadow: 0 2px 8px rgba(27, 48, 37, .035);
 }
-.decision { border-block-start: 4px solid var(--accent); }
+.decision { border-inline-start: 4px solid var(--accent); }
 .panel-top { align-items: flex-start; }
 .panel-top h2 { margin: 3px 0 0; }
 h1, h2, h3, h4, p { margin-block-start: 0; }

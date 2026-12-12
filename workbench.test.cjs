@@ -8,6 +8,7 @@ const { readFile } = require('node:fs/promises');
 
 test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   const python = await loadEngine();
+  const testProject = JSON.parse(python.runPython('json.dumps(engine.SAMPLE, allow_nan=False)'));
   await t.test('the BCOS 4.7.1 source engine passes its audit', () => {
     assert.equal(python.runPython("sys.argv=['ates_bcos_v4_7_1.py', '--audit']; engine.main()"), 0);
   });
@@ -88,6 +89,8 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   assert.equal(document.documentElement.dir, 'rtl');
   assert.equal($('chart').dir, 'ltr');
   assert.match($('header-version').textContent, /4\.7\.1/);
+  assert.equal($('sample'), null);
+  assert.equal((await dispatch('/api/sample')).status, 404);
 
   function input(id, value) {
     const control = $(id);
@@ -119,13 +122,14 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
     }
     $('run-form').onsubmit(new Event('submit', { cancelable: true }));
   }
-  const loadSample = async () => {
-    await $('sample').onclick();
-    assert.equal($('synthetic').hidden, false);
+  const loadTestFixture = async () => {
+    imported = JSON.stringify(testProject);
+    await $('file').onchange();
+    assert.match($('notice').textContent, /بارگذاری شد/);
   };
 
   await t.test('cold start without layouts shows only an explicit geometry reference', async () => {
-    await loadSample();
+    await loadTestFixture();
     input('layout_options_m', '');
     input('layouts_json', '');
     const output = await analyze('cold_start_shortlist', 159.7089132049271);
@@ -137,7 +141,7 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   });
 
   await t.test('goal workflow records stamped evidence, recommends 140, then stops', async () => {
-    await loadSample();
+    await loadTestFixture();
     input('goal', 'meet_spacing_goal');
     input('decision_max_m', 140);
     await analyze('first_test', 140);
@@ -162,7 +166,7 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   });
 
   await t.test('invalid or partial runs never become a full pass', async () => {
-    await loadSample();
+    await loadTestFixture();
     input('layout_options_m', '140, 150');
     await analyze('first_test', 150);
     input('quality', 'invalid');
@@ -173,7 +177,7 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
     assert.equal(output.shortest_reported_pass_m, null);
     assert.equal(output.stage3.find(row => row.distance_m === 150).run_evidence, 'unresolved');
 
-    await loadSample();
+    await loadTestFixture();
     input('layout_options_m', '140, 150');
     await analyze('first_test', 150);
     record(150, 'checked', 'pass', 'unknown');
@@ -184,7 +188,7 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   });
 
   await t.test('structured same-distance layouts remain separate and require identity', async () => {
-    await loadSample();
+    await loadTestFixture();
     input('layout_options_m', '');
     input('layouts_json', '[{"layout_id":"NS-150","distance_m":150},{"layout_id":"EW-150","distance_m":150}]');
     await analyze('first_test', 150);
@@ -198,7 +202,7 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   });
 
   await t.test('local interval is shown only when 4.7.1 returns it', async () => {
-    await loadSample();
+    await loadTestFixture();
     input('goal', 'shortest_listed');
     await analyze('first_test', 160);
     record(160);
@@ -215,11 +219,11 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
   });
 
   await t.test('JSON import/export, series isolation, flow mode and invalid input', async () => {
-    await loadSample();
+    await loadTestFixture();
     click('export');
     assert.equal(downloaded.name, 'ates-bcos-4.7.1-project.json');
     const savedProject = JSON.parse(await downloaded.blob.text());
-    assert.equal(savedProject.workbench_synthetic, true);
+    assert.equal(Object.hasOwn(savedProject, 'workbench_synthetic'), false);
     assert.equal(savedProject.model_version, 'mm-v1');
     imported = await downloaded.blob.text();
     await $('file').onchange();
@@ -234,7 +238,7 @@ test('BCOS 4.7.1 engine, local API and RTL workbench', async t => {
     input('archive', '0');
     assert.equal($('series_id').disabled, false);
 
-    await loadSample();
+    await loadTestFixture();
     input('volume_mode', 'flow');
     input('flow_m3_s', 0.04);
     input('injection_days', 90);

@@ -182,7 +182,6 @@ function constraints() {
     if (id !== 'volume_mode' && Object.hasOwn(fields, id)) field(id).disabled = hasRuns;
   }
   field('volume_mode').disabled = hasRuns;
-  $('synthetic').hidden = model.workbench_synthetic !== true;
 }
 
 function hydrate(project) {
@@ -458,7 +457,7 @@ function render() {
   if (!fresh) {
     body.append(el('p', stale
       ? 'ورودی یا سابقه اجرا پس از تحلیل تغییر کرده است. خروجی پیشین فقط برای بازبینی است و مبنای تصمیم فعلی نیست؛ «اجرای تحلیل» را بزنید.'
-      : 'ورودی پایه را تکمیل کنید یا نمونه ۴.۷.۱ را بارگذاری و تحلیل کنید.'));
+      : 'داده‌های پایه و چیدمان را تکمیل کنید و «اجرای تحلیل» را بزنید.'));
   } else {
     const [title, description] = actions[fresh.action] ?? [
       'اقدام موتور نیازمند بازبینی',
@@ -956,20 +955,6 @@ function confirmReplace() {
 
 $('empty').onclick = () => {
   if (confirmReplace()) switchProject(empty());
-};
-$('sample').onclick = async () => {
-  if (!confirmReplace()) return;
-  const snapshot = revision;
-  try {
-    const sample = await api('/api/sample');
-    if (snapshot !== revision) {
-      notice('ورودی در این فاصله تغییر کرده؛ برای جایگزینی، بارگذاری نمونه را دوباره بزنید.');
-      return;
-    }
-    switchProject({ ...sample, workbench_synthetic: true });
-  } catch (error) {
-    showEngineError(error);
-  }
 };
 $('import').onclick = () => $('file').click();
 $('file').onchange = async () => {
