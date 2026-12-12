@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ATES BCOS | Scenario Workbench</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="frame mast-inner">
+      <div><p class="eyebrow" dir="ltr">ATES BCOS / SCENARIO WORKBENCH</p><h1>میزکار سناریوهای ATES</h1></div>
+      <span class="chip">موتور <bdi>4.5-pilot</bdi> · محلی</span>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="toolbar">
+      <div class="controls">
+        <button id="empty">پروژه خالی</button><button id="sample">بارگذاری نمونه ۴.۵</button>
+        <button id="import">ورود JSON</button><input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="export">خروجی ورودی موتور</button>
+      </div>
+      <button class="primary" id="analyze" form="project" type="submit">اجرای تحلیل</button>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+    <p id="synthetic" class="synthetic" hidden>داده ساختگی برای تست رابط و منطق؛ خروجی ModelMuse نیست.</p>
+    <div class="workspace">
+      <div class="decision-stack">
+        <section class="panel decision" aria-labelledby="decision-heading">
+          <div class="panel-top"><span class="eyebrow">۰۱ / پیشنهاد موتور</span><span id="status" class="chip" role="status"></span></div>
+          <h2 id="decision-heading">اقدام بعدی</h2>
+          <p id="goal-summary"></p>
+          <div id="decision" aria-live="polite"></div>
+          <details id="technical">
+            <summary>جزئیات فنی</summary>
+            <p id="raw-state"></p><div id="action-code" dir="ltr"></div>
+            <pre id="raw" dir="ltr" tabindex="0"></pre>
+            <button id="export-analysis" disabled>خروجی JSON تحلیل</button>
+          </details>
+        </section>
+        <section class="panel" aria-labelledby="map-heading">
+          <span class="eyebrow">۰۲ / مقایسه فاصله‌ها</span>
+          <h2 id="map-heading">نقشه آزمون‌ها بر حسب فاصله</h2>
+          <p class="muted">هر نقطه یا ردیف را برای دیدن جزئیات انتخاب کنید. وضعیت‌ها با نماد و متن نشان داده شده‌اند.</p>
+          <div id="legend" class="legend"></div>
+          <div id="chart" class="scroll-region" dir="ltr"></div>
+          <div id="selection" class="selection" aria-live="polite"></div>
+          <h3>جدول مقایسه چیدمان‌ها</h3>
+          <p class="muted">بیرون از هدف یعنی ناسازگار با سقف هدف، نه شکست در مدل. موکول‌شده به معنی رد شده نیست.</p>
+          <div class="scroll-region">
+            <table>
+              <thead><tr><th>فاصله (m)</th><th>هدف و زمین</th><th>کیفیت اجرا</th><th>نتیجه حرارتی</th><th>نتیجه هیدرولیکی</th><th>نقش در تصمیم</th></tr></thead>
+              <tbody id="comparison"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <div class="input-stack">
+        <form class="panel" id="project" novalidate aria-labelledby="project-heading">
+          <span class="eyebrow">۰۳ / ورودی مهندس</span>
+          <h2 id="project-heading">تنظیم مسئله</h2>
+          <fieldset><legend>داده‌های پایه</legend><div id="base-fields" class="fields"></div></fieldset>
+          <fieldset><legend>چیدمان و محدودیت زمین</legend>
+            <div id="layout-fields" class="fields"></div>
+            <button type="button" id="add-preferred">افزودن فاصله مدنظر به فهرست</button>
+            <p class="muted">فهرست تنها شامل چیدمان‌هایی است که مهندس قابل بررسی می‌داند.</p>
+          </fieldset>
+          <details><summary>داده‌های تکمیلی سایت</summary><div id="site-fields" class="fields"></div></details>
+        </form>
+        <section class="panel" aria-labelledby="runs-heading">
+          <span class="eyebrow">۰۴ / نتیجه ثبت‌شده از مدل بیرونی</span>
+          <h2 id="runs-heading">سری و سابقه اجرا</h2>
+          <p class="muted">با تغییر جهت، بار، برنامه بهره‌برداری، معیار یا افق بررسی، سری تازه بسازید.</p>
+          <div class="controls"><button id="new-series">ساخت سری جدا</button><label class="archive" hidden>سری‌های همین نشست<select id="archive"></select></label></div>
+          <div id="series-fields" class="fields"></div>
+          <p class="muted" id="order-help">فرض روند محلی فقط برای مقایسه مشروط نتایج همان سری است؛ نه تأیید فاصله و نه مجوز برون‌یابی.</p>
+          <form id="run-form" novalidate>
+            <fieldset><legend id="run-title">ثبت یک اجرا</legend><div id="run-fields" class="fields"></div>
+              <div class="controls"><button type="submit" class="primary" id="save-run">ثبت اجرا</button><button type="button" id="cancel-run" hidden>لغو ویرایش</button></div>
+            </fieldset>
+          </form>
+          <h3>اجراهای ثبت‌شده <bdi id="run-count">0</bdi></h3>
+          <div id="history"></div>
+        </section>
+      </div>
+    </div>
+    <footer>ابزار انتخاب آزمون بعدی؛ نه حل‌گر، تأیید محل چاه، پیش‌بینی شکست حرارتی یا اتصال به ModelMuse.</footer>
+  </main>
+</body>
+</html>
