@@ -4461,7 +4461,7 @@ def stamp_project_dict(data: Dict[str, Any], out: Dict[str, Any]) -> Dict[str, A
             has_cfp = opt_text(r, "context_fingerprint") is not None
             has_pfp = opt_text(r, "physics_fingerprint") is not None
             has_crfp = opt_text(r, "criteria_fingerprint") is not None
-            if idx in nc_by_idx:
+            if idx in nc_by_idx and nc_by_idx[idx] != ["missing_full_comparability_stamp"]:
                 r_copy = dict(r)
                 reasons = nc_by_idx[idx]
                 if (
