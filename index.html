@@ -3,180 +3,218 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#142923">
+  <meta name="theme-color" content="#10241e">
   <title>ATES BCOS | Scenario Workbench</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
 </head>
 <body>
-  <header class="mast">
-    <div class="frame mast-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div>
-          <p class="eyebrow" dir="ltr">ATES BCOS / SCENARIO WORKBENCH</p>
-          <h1>میزکار تصمیم‌گیری سناریوهای ATES</h1>
-          <p class="mast-subtitle">راهنمای انتخاب آزمون بعدی؛ متصل به موتور اصلی، نه جایگزین حل‌گر</p>
-        </div>
+  <a class="skip" href="#main">پرش به محتوای اصلی</a>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+      <span class="brand-text">
+        <strong>میزکار سناریوی ATES</strong>
+        <small dir="ltr">BCOS SCENARIO WORKBENCH</small>
+      </span>
+    </div>
+
+    <div class="project-switch">
+      <label class="sr-only" for="project-select">پروژه فعال</label>
+      <select id="project-select" aria-label="پروژه فعال"></select>
+      <button type="button" id="project-menu" class="icon-button" aria-haspopup="true" aria-expanded="false" aria-controls="project-actions" title="عملیات پروژه">⋯</button>
+      <div id="project-actions" class="menu" role="menu" hidden>
+        <button type="button" role="menuitem" id="new-project">پروژه خالی جدید</button>
+        <button type="button" role="menuitem" id="new-series">سری جدید از همین پروژه</button>
+        <button type="button" role="menuitem" id="rename-project">تغییر نام پروژه</button>
+        <hr>
+        <button type="button" role="menuitem" id="import">باز کردن فایل JSON…</button>
+        <button type="button" role="menuitem" id="export-project">ذخیره فایل پروژه (ورودی موتور)</button>
+        <button type="button" role="menuitem" id="export-analysis">ذخیره خروجی تحلیل</button>
+        <hr>
+        <button type="button" role="menuitem" id="delete-project" class="danger-text">حذف این پروژه از این دستگاه</button>
       </div>
-      <div class="mast-meta">
-        <span class="engine-badge"><i aria-hidden="true"></i> موتور <bdi id="header-version">4.7.1-hardened</bdi></span>
-        <span class="local-badge">محلی · بدون ارسال داده سایت</span>
-      </div>
+      <input type="file" id="file" accept=".json,application/json" hidden>
+    </div>
+
+    <div class="top-status">
+      <span class="engine-badge" title="موتور محلی متصل"><i aria-hidden="true"></i><bdi id="engine-version">BCOS</bdi></span>
+      <span id="save-state" class="save-state" role="status">ذخیره محلی</span>
+    </div>
+
+    <div class="run-zone">
+      <span id="status" class="state-pill" data-tone="neutral" role="status">تحلیل اجرا نشده</span>
+      <button type="button" id="analyze" class="primary analyze" aria-keyshortcuts="Control+Enter">
+        <span aria-hidden="true">▶</span> اجرای تحلیل <kbd dir="ltr">Ctrl ↵</kbd>
+      </button>
     </div>
   </header>
 
-  <main class="frame">
-    <section class="context-bar" aria-label="وضعیت پروژه">
-      <div><span class="context-label">هدف این سری</span><strong id="header-goal">انتخاب نشده</strong></div>
-      <div><span class="context-label">وضعیت داده</span><strong id="header-data" role="status">داده پایه ناقص</strong></div>
-      <div class="context-note">پیشنهاد موتور، نتیجه حل‌گر نیست</div>
-    </section>
-
-    <nav class="toolbar" aria-label="ابزارهای پروژه">
-      <div class="controls">
-        <button id="empty" type="button">پروژه خالی</button>
-        <button id="import" type="button">ورود JSON</button>
-        <input type="file" id="file" accept=".json,application/json" hidden>
-        <button id="export" type="button">خروجی ورودی موتور</button>
-      </div>
-      <button class="primary analyze-button" id="analyze" form="project" type="submit">
-        <span aria-hidden="true">↻</span> اجرای تحلیل
-      </button>
+  <div class="shell">
+    <nav class="rail" aria-label="بخش‌های میزکار">
+      <p class="rail-group">تصمیم</p>
+      <button type="button" data-page="decision" aria-current="page"><span class="rail-ico" aria-hidden="true">◆</span><span>اقدام بعدی</span></button>
+      <button type="button" data-page="compare"><span class="rail-ico" aria-hidden="true">⇹</span><span>مقایسه گزینه‌ها</span></button>
+      <button type="button" data-page="evidence"><span class="rail-ico" aria-hidden="true">✓</span><span>اعتبار شواهد</span></button>
+      <p class="rail-group">ورودی</p>
+      <button type="button" data-page="site"><span class="rail-ico" aria-hidden="true">≋</span><span>سایت و فیزیک</span><b class="rail-flag" id="flag-site" hidden></b></button>
+      <button type="button" data-page="goal"><span class="rail-ico" aria-hidden="true">⌖</span><span>هدف و چیدمان‌ها</span><b class="rail-flag" id="flag-goal" hidden></b></button>
+      <button type="button" data-page="criteria"><span class="rail-ico" aria-hidden="true">≤</span><span>معیار و سری</span><b class="rail-flag" id="flag-criteria" hidden></b></button>
+      <button type="button" data-page="runs"><span class="rail-ico" aria-hidden="true">▤</span><span>اجراهای مدل</span><b class="rail-count" id="run-count">0</b></button>
+      <p class="rail-group">سامانه</p>
+      <button type="button" data-page="technical"><span class="rail-ico" aria-hidden="true">{}</span><span>جزئیات فنی</span></button>
     </nav>
-    <p id="notice" class="notice" role="status" aria-live="polite" hidden></p>
 
-    <div class="workspace">
-      <div class="decision-stack">
-        <section class="panel decision" aria-labelledby="decision-heading">
-          <div class="panel-top">
-            <div>
-              <span class="eyebrow">۰۱ / پیشنهاد موتور</span>
-              <h2 id="decision-heading">اقدام بعدی</h2>
-            </div>
-            <span id="status" class="chip" role="status">داده پایه ناقص</span>
-          </div>
-          <p id="goal-summary" class="goal-summary"></p>
-          <div id="decision" aria-live="polite"></div>
-          <details id="technical">
-            <summary>جزئیات فنی · خروجی خام موتور ۴.۷.۱</summary>
-            <p id="raw-state" class="muted"></p>
-            <div id="action-code" dir="ltr"></div>
-            <pre id="raw" dir="ltr" tabindex="0"></pre>
-            <button id="export-analysis" type="button" disabled>خروجی JSON تحلیل</button>
-          </details>
-        </section>
+    <main id="main" tabindex="-1">
+      <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
 
-        <section class="panel comparison-panel" aria-labelledby="map-heading">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">۰۲ / شواهد و گزینه‌ها</span>
-              <h2 id="map-heading">نقشه آزمون‌ها بر حسب فاصله</h2>
-            </div>
-            <span class="unit-tag" dir="ltr">DISTANCE · m</span>
+      <section class="page" id="page-decision" aria-labelledby="h-decision">
+        <header class="page-head">
+          <div>
+            <h1 id="h-decision">اقدام بعدی</h1>
+            <p>پیشنهاد موتور برای آزمون بعدی در مدل عددی، دلیل آن و آنچه تصمیم را تغییر می‌دهد.</p>
           </div>
-          <p class="muted">فاصله کمتر در سمت چپ است. انتخاب هر نقطه یا ردیف، جزئیات همان چیدمان را نشان می‌دهد.</p>
+          <div id="decision-context" class="context-chips"></div>
+        </header>
+        <div id="decision" class="decision-grid"></div>
+      </section>
+
+      <section class="page" id="page-compare" aria-labelledby="h-compare" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-compare">مقایسه گزینه‌ها</h1>
+            <p>همه گزینه‌ها، اجراها و مرزها روی یک محور فاصله. نمایه‌ها پروکسی غربالگری‌اند، نه خروجی حل‌گر.</p>
+          </div>
+        </header>
+        <div class="card">
+          <div class="card-head">
+            <h2>نقشه فاصله</h2>
+            <span class="unit" dir="ltr">distance · m</span>
+          </div>
           <div id="legend" class="legend" aria-label="راهنمای نمادها"></div>
-          <div id="chart" class="scroll-region chart-region" dir="ltr"></div>
+          <div id="map" class="chart" dir="ltr"></div>
           <div id="selection" class="selection" aria-live="polite"></div>
-
-          <div class="section-heading table-heading">
-            <div>
-              <span class="eyebrow">مقایسه بدون امتیازدهی</span>
-              <h3>جدول چیدمان‌ها و شواهد</h3>
-            </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>شاخص‌های غربالگری هر گزینه</h2>
+            <span class="muted">هم‌محور با نقشه بالا</span>
           </div>
-          <p class="muted">«بیرون از هدف» با «شکست در مدل» فرق دارد؛ «موکول‌شده» نیز به معنی ردشده نیست.</p>
-          <div class="scroll-region">
-            <table>
+          <div id="proxy-charts" class="chart-stack" dir="ltr"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h2>جدول مقایسه (مرحله ۳ موتور)</h2>
+            <span class="muted">بدون امتیاز یا رتبه کلی</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="stage3-table">
               <thead>
                 <tr>
-                  <th>فاصله</th>
-                  <th>قاعده هندسی، هدف و زمین</th>
-                  <th>کیفیت اجرا</th>
-                  <th>نتیجه حرارتی</th>
-                  <th>نتیجه هیدرولیکی</th>
-                  <th>نقش در تصمیم فعلی</th>
+                  <th scope="col">چیدمان</th>
+                  <th scope="col" class="num">فاصله</th>
+                  <th scope="col" class="num">L/R</th>
+                  <th scope="col">رده فاصله</th>
+                  <th scope="col" class="num">η پروکسی (بازه)</th>
+                  <th scope="col" class="num">افت Thiem برآوردی</th>
+                  <th scope="col">شواهد مدل</th>
+                  <th scope="col" class="num">شاخص / حاشیه</th>
+                  <th scope="col" class="num">افت ثبت‌شده</th>
+                  <th scope="col">نقش</th>
                 </tr>
               </thead>
-              <tbody id="comparison"></tbody>
+              <tbody id="stage3"></tbody>
             </table>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
 
-      <div class="input-stack">
-        <form class="panel project-panel" id="project" novalidate aria-labelledby="project-heading">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">۰۳ / ورودی مهندس</span>
-              <h2 id="project-heading">تعریف سناریو</h2>
+      <section class="page" id="page-evidence" aria-labelledby="h-evidence" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-evidence">اعتبار شواهد</h1>
+            <p>چه چیزی ادعای مدل است، چه چیزی با مهر تأیید شده، و کدام اجرا به‌دلیل تغییر شرایط کنار گذاشته شده است.</p>
+          </div>
+        </header>
+        <div id="evidence" class="evidence-grid"></div>
+      </section>
+
+      <section class="page" id="page-site" aria-labelledby="h-site" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-site">سایت و فیزیک</h1>
+            <p>داده‌های ذخیره‌سازی، آبخوان و ماهواره‌های فیزیکی. خانه خالی یعنی «نامعلوم»؛ موتور پیش‌فرضش را صریحاً اعلام می‌کند.</p>
+          </div>
+        </header>
+        <div id="site-readout" class="readout"></div>
+        <div class="form-grid" id="site-form"></div>
+        <div id="site-insight" class="insight-grid"></div>
+      </section>
+
+      <section class="page" id="page-goal" aria-labelledby="h-goal" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-goal">هدف و چیدمان‌ها</h1>
+            <p>هدف جست‌وجو، محدودیت‌های زمین، گزینه‌های قابل بررسی و تنظیمات برنامه آزمون.</p>
+          </div>
+        </header>
+        <div class="form-grid" id="goal-form"></div>
+      </section>
+
+      <section class="page" id="page-criteria" aria-labelledby="h-criteria" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-criteria">معیار و سری</h1>
+            <p>معیار پذیرش هر اجرا و هویت سری. هر تغییر در این بخش، مقایسه‌پذیری اجراهای قبلی را تغییر می‌دهد.</p>
+          </div>
+        </header>
+        <div class="form-grid" id="criteria-form"></div>
+      </section>
+
+      <section class="page" id="page-runs" aria-labelledby="h-runs" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-runs">اجراهای مدل</h1>
+            <p>نتیجه هر اجرای ModelMuse/MODFLOW را ثبت کنید. موتور فقط اجراهای قابل‌مقایسه را در تصمیم به کار می‌برد.</p>
+          </div>
+        </header>
+        <div class="runs-layout">
+          <form class="card run-card" id="run-form" novalidate aria-labelledby="run-title">
+            <div class="card-head">
+              <h2 id="run-title">ثبت نتیجه اجرا</h2>
+              <button type="button" id="cancel-edit" class="ghost" hidden>لغو ویرایش</button>
             </div>
-            <span class="unit-tag">ورودی موتور، نه نتیجه مدل</span>
-          </div>
-
-          <fieldset>
-            <legend><span class="step-index">۱</span> داده‌های پایه</legend>
-            <div id="base-fields" class="fields"></div>
-          </fieldset>
-
-          <fieldset>
-            <legend><span class="step-index">۲</span> چیدمان و محدودیت زمین</legend>
-            <div id="layout-fields" class="fields"></div>
-            <div class="inline-actions">
-              <button type="button" id="add-preferred">افزودن فاصله مدنظر به فهرست</button>
-              <p class="muted">افزودن فقط پس از تأیید صریح شما انجام می‌شود.</p>
+            <div id="run-suggest" class="suggest"></div>
+            <div id="run-fields"></div>
+            <div class="form-actions">
+              <button type="submit" class="primary" id="save-run">ثبت اجرا</button>
+              <button type="button" id="save-run-analyze">ثبت و تحلیل</button>
             </div>
-          </fieldset>
-
-          <details class="site-details">
-            <summary><span class="step-index">۳</span> داده‌های تکمیلی سایت</summary>
-            <p class="muted">مقدار نامعلوم خالی می‌ماند؛ موتور آن را صفر یا تأییدشده فرض نمی‌کند.</p>
-            <div id="site-fields" class="fields"></div>
-          </details>
-        </form>
-
-        <section class="panel runs-panel" aria-labelledby="runs-heading">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">۰۴ / نتیجه ثبت‌شده از مدل بیرونی</span>
-              <h2 id="runs-heading">سری و سابقه اجرا</h2>
-            </div>
-            <span class="run-counter"><bdi id="run-count">0</bdi><span>اجرای ثبت‌شده</span></span>
-          </div>
-          <p class="muted">شرایط فیزیکی و معیارها در سری قفل می‌شوند. برای تغییر آن‌ها، سری جدا بسازید؛ سابقه دو سری با هم مقایسه نمی‌شود.</p>
-          <div class="controls series-controls">
-            <button id="new-series" type="button">ساخت سری جدا</button>
-            <label class="archive" hidden>سری‌های همین نشست<select id="archive"></select></label>
-          </div>
-          <div id="series-fields" class="fields"></div>
-          <div class="order-note">
-            <strong>فرض روند محلی</strong>
-            <p id="order-help">پیش‌فرض خاموش است. فعال‌کردن آن تأیید فاصله یا مجوز برون‌یابی نیست و فقط هدایت جست‌وجوی محلی را تغییر می‌دهد.</p>
-          </div>
-
-          <form id="run-form" novalidate>
-            <fieldset>
-              <legend id="run-title">ثبت یک نتیجه مدل</legend>
-              <p class="muted">برای هر اجرا فقط فاصله، کیفیت و نتیجه حرارتی و هیدرولیکی را وارد کنید؛ نتیجه ارزیابی‌نشده را نامعلوم بگذارید.</p>
-              <div id="run-fields" class="fields"></div>
-              <div class="controls run-actions">
-                <button type="submit" class="primary" id="save-run">ثبت اجرا</button>
-                <button type="button" id="cancel-run" hidden>لغو ویرایش</button>
-              </div>
-            </fieldset>
           </form>
-          <div class="history-heading"><h3>تاریخچه همین سری</h3><span class="muted">ویرایش‌پذیر · حذف با تأیید</span></div>
-          <div id="history"></div>
-        </section>
-      </div>
-    </div>
+          <div class="card history-card">
+            <div class="card-head">
+              <h2>دفتر اجراها</h2>
+              <div class="card-tools">
+                <button type="button" id="stamp-runs" class="ghost">مهر شرایط فعلی</button>
+              </div>
+            </div>
+            <div id="history"></div>
+          </div>
+        </div>
+      </section>
 
-    <aside class="engine-note">
-      <strong>مرز استفاده</strong>
-      <span>این میزکار انتخاب آزمون و سامان‌دهی شواهد است؛ نه حل‌گر، تأیید محل چاه، تأیید هیدرولیکی یا اتصال به ModelMuse.</span>
-    </aside>
-    <footer>تمام داده‌های پروژه در همین دستگاه می‌مانند و به سرویس ابری ارسال نمی‌شوند.</footer>
-  </main>
+      <section class="page" id="page-technical" aria-labelledby="h-technical" hidden>
+        <header class="page-head">
+          <div>
+            <h1 id="h-technical">جزئیات فنی</h1>
+            <p>ورودی دقیق ارسال‌شده به <code dir="ltr">advise()</code> و خروجی خام آن، برای مقایسه با اجرای خط فرمان.</p>
+          </div>
+        </header>
+        <div id="technical" class="technical-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
