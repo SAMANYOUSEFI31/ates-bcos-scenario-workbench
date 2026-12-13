@@ -580,6 +580,19 @@ function onFormInput(event) {
   if (['goal', 'metric_unit', 'pass_if'].includes(key) && event.type === 'change') render();
 }
 
+export function buildCriteriaSummary(p = state.project) {
+  const parts = [];
+  if (p.horizon_years != null) parts.push(`${p.horizon_years}yr`);
+  if (p.metric_limit != null && p.pass_if) {
+    const op = p.pass_if === 'lte' ? '<=' : '>=';
+    parts.push(`${p.metric_name || 'thermal_metric'} ${op} ${p.metric_limit}${p.metric_unit ? ` ${p.metric_unit}` : ''}`);
+  } else {
+    parts.push('thermal pass');
+  }
+  parts.push(p.drawdown_limit_m != null ? `drawdown <= ${p.drawdown_limit_m} m` : 'hydraulic pass');
+  return parts.join('; ');
+}
+
 function onFormClick(event) {
   const add = event.target.closest('[data-layout-add]');
   const remove = event.target.closest('[data-layout-remove]');
