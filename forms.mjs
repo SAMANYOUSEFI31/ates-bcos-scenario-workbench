@@ -144,7 +144,7 @@ export function renderForm(root, page, ctx) {
       if (key === '@volume') fields.push(volumeSwitch(ctx));
       else if (visible(key, ctx)) fields.push(fieldNode(key, ctx));
     }
-    if (group.title === '???? ???? ??????') fields.unshift(h('div', { class: 'field wide preset-bar' }, h('span', { class: 'muted preset-label' }, '?????? ???? ???? ????:'), h('div', { class: 'preset-row' }, [['dT', '???? ???? ?????? (?T ? K)'], ['eta', '???? ????? ??????? (? ? ratio)'], ['Text', '???? ???? ??????? (T ? C)'], ['none', '??? ??? / ?? ????']].map(([code, label]) => h('button', { type: 'button', class: 'chip-button', 'data-metric-preset': code }, label)))));
+    if (group.title === '\u0634\u0627\u062e\u0635 \u06a9\u0645\u0651\u06cc \u062d\u0631\u0627\u0631\u062a\u06cc') fields.unshift(h('div', { class: 'field wide preset-bar' }, h('span', { class: 'muted preset-label' }, '\u0627\u0646\u062a\u062e\u0627\u0628 \u0633\u0631\u06cc\u0639 \u0642\u0627\u0644\u0628 \u0634\u0627\u062e\u0635:'), h('div', { class: 'preset-row' }, [['dT', '\u0642\u0627\u0644\u0628 \u0646\u0641\u0648\u0630 \u062d\u0631\u0627\u0631\u062a\u06cc (\u0394T \u2264 K)'], ['eta', '\u0642\u0627\u0644\u0628 \u0628\u0627\u0632\u062f\u0647 \u0628\u0627\u0632\u06cc\u0627\u0641\u062a (\u03b7 \u2265 ratio)'], ['Text', '\u0642\u0627\u0644\u0628 \u062f\u0645\u0627\u06cc \u0627\u0633\u062a\u062e\u0631\u0627\u062c (T \u2265 C)'], ['none', '\u0641\u0642\u0637 \u067e\u0627\u0633 / \u0631\u062f \u062f\u0633\u062a\u06cc']].map(([code, label]) => h('button', { type: 'button', class: 'chip-button', 'data-metric-preset': code }, label)))));
     if (group.custom === 'layouts') fields.push(layoutsEditor(ctx));
     if (group.custom === 'baseline') fields.push(baselineInfo(ctx));
     root.append(h('fieldset', { class: `group${group.wide ? ' wide' : ''}` },
@@ -188,7 +188,7 @@ export function runFields(ctx) {
     h('div', { class: 'run-wide' }, segmentedRun('quality', 'کیفیت اجرا', quality, d.quality, false)),
     segmentedRun('thermal', 'نتیجه حرارتی', outcome, checked ? d.thermal : 'unknown', !checked),
     segmentedRun('hydraulic', 'نتیجه هیدرولیکی', outcome, checked ? d.hydraulic : 'unknown', !checked),
-    h('div', { class: 'field run-wide', id: 'r-fail-cause-wrap', hidden: !(checked && d.thermal === 'fail') },
+    h('div', { class: 'field run-wide', id: 'r-fail-cause-wrap', hidden: !(checked && (d.thermal === 'fail' || (d.thermal === 'unknown' && p.metric_limit != null && p.pass_if && Number.isFinite(Number(d.metric_value)) && String(d.metric_value ?? '').trim() !== '' && (p.pass_if === 'lte' ? Number(Number(d.metric_value).toPrecision(12)) > Number(Number(p.metric_limit).toPrecision(12)) : Number(Number(d.metric_value).toPrecision(12)) < Number(Number(p.metric_limit).toPrecision(12)))))) },
       h('label', { class: 'field-label', for: 'r-thermal_fail_cause' }, h('span', null, 'علت رد حرارتی')),
       h('select', { id: 'r-thermal_fail_cause', 'data-run': 'thermal_fail_cause' },
         Object.entries(failCause).map(([value, label]) => h('option', { value, selected: d.thermal_fail_cause === value }, label))),
