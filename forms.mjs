@@ -52,7 +52,7 @@ export function fieldNode(key, ctx) {
   if (kind === 'textarea') {
     const area = h('textarea', { ...base, rows: 3, dir: spec.ltr ? 'ltr' : 'auto', placeholder: spec.placeholder ?? null }, fmt(value));
     if (key === 'criteria') {
-      return shell(key, spec, ctx, h('div', { class: 'stack-sm' }, area, h('div', { class: 'preset-row' }, h('button', { type: 'button', class: 'chip-button', 'data-build-criteria': '1' }, '???? ?????? ??? ????? ?? ???? ?????????'))), true);
+      return shell(key, spec, ctx, h('div', { class: 'stack-sm' }, area, h('div', { class: 'preset-row' }, h('button', { type: 'button', class: 'chip-button', 'data-build-criteria': '1' }, 'ساخت خودکار متن معیار از حدود تعریف‌شده'))), true);
     }
     return shell(key, spec, ctx, area, true);
   }
@@ -178,7 +178,7 @@ export function runFields(ctx) {
   const layoutIds = definedLayouts.map(row => row.layout_id);
   const corridors = [...new Set((p.layouts ?? []).map(row => row.corridor_id).filter(Boolean))];
   return h('div', { class: 'run-grid' },
-    definedLayouts.length ? h('div', { class: 'field run-wide' }, h('label', { class: 'field-label', for: 'r-layout-pick' }, h('span', null, '?????? ???? ?????? ?????????')), h('select', { id: 'r-layout-pick', 'data-run-layout-pick': '1' }, h('option', { value: '', selected: !d.layout_id }, '? ?????? ?????? (????? ? ?????? ?????? ?? ??????) ?'), ...definedLayouts.map(row => h('option', { value: row.layout_id, selected: d.layout_id === row.layout_id }, `${row.layout_id}${Number.isFinite(row.distance_m) ? ` ? ${num(row.distance_m)} m` : ''}`)))) : null,
+    definedLayouts.length ? h('div', { class: 'field run-wide' }, h('label', { class: 'field-label', for: 'r-layout-pick' }, h('span', null, 'انتخاب سریع چیدمان تعریف‌شده')), h('select', { id: 'r-layout-pick', 'data-run-layout-pick': '1' }, h('option', { value: '', selected: !d.layout_id }, '— انتخاب چیدمان (فاصله و کریدور خودکار پر می‌شود) —'), ...definedLayouts.map(row => h('option', { value: row.layout_id, selected: d.layout_id === row.layout_id }, `${row.layout_id}${Number.isFinite(row.distance_m) ? ` ? ${num(row.distance_m)} m` : ''}`)))) : null,
     input('distance_m', 'فاصله آزموده‌شده', 'm', { inputmode: 'decimal', required: true }),
     input('layout_id', 'شناسه چیدمان', null, { list: 'run-layout-ids', placeholder: layoutIds.length ? 'از فهرست انتخاب کنید' : 'اختیاری' },
       layoutIds.length ? 'برای چیدمان‌های هم‌فاصله، شناسه لازم است.' : null),
