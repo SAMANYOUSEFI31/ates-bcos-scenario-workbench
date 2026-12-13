@@ -611,6 +611,20 @@ function onFormClick(event) {
 
 function onRunInput(event) {
   const el = event.target;
+  if (el.dataset.runLayoutPick) {
+    if (event.type !== 'change') return;
+    const chosen = (state.project.layouts ?? []).find(row => row.layout_id === el.value);
+    if (chosen) {
+      state.runDraft.layout_id = chosen.layout_id;
+      if (Number.isFinite(chosen.distance_m)) state.runDraft.distance_m = String(chosen.distance_m);
+      if (chosen.corridor_id) state.runDraft.corridor_id = chosen.corridor_id;
+      state.runErrors.delete('distance_m');
+    } else {
+      state.runDraft.layout_id = '';
+    }
+    renderRuns();
+    return;
+  }
   const key = el.dataset.run;
   if (!key) return;
   state.runDraft[key] = el.value;

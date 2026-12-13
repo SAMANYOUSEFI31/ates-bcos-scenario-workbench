@@ -50,7 +50,11 @@ export function fieldNode(key, ctx) {
       h('span', { class: 'switch-label' }, spec.label)), true);
   }
   if (kind === 'textarea') {
-    return shell(key, spec, ctx, h('textarea', { ...base, rows: 3, dir: spec.ltr ? 'ltr' : 'auto', placeholder: spec.placeholder ?? null }, fmt(value)), true);
+    const area = h('textarea', { ...base, rows: 3, dir: spec.ltr ? 'ltr' : 'auto', placeholder: spec.placeholder ?? null }, fmt(value));
+    if (key === 'criteria') {
+      return shell(key, spec, ctx, h('div', { class: 'stack-sm' }, area, h('div', { class: 'preset-row' }, h('button', { type: 'button', class: 'chip-button', 'data-build-criteria': '1' }, '???? ?????? ??? ????? ?? ???? ?????????'))), true);
+    }
+    return shell(key, spec, ctx, area, true);
   }
   if (kind === 'goal') {
     const current = value ?? SELECT_DEFAULT.goal;
@@ -170,9 +174,11 @@ export function runFields(ctx) {
     h('input', { id: `r-${key}`, 'data-run': key, type: 'text', dir: 'ltr', autocomplete: 'off', value: fmt(d[key]), 'aria-describedby': `r-${key}-help r-${key}-err`, 'aria-invalid': err(key) ? 'true' : null, ...attrs }),
     help ? h('small', { class: 'help', id: `r-${key}-help` }, help) : null,
     h('small', { class: 'error', id: `r-${key}-err`, role: 'alert', hidden: !err(key) }, err(key) ?? ''));
-  const layoutIds = (p.layouts ?? []).map(row => row.layout_id).filter(Boolean);
+  const definedLayouts = (p.layouts ?? []).filter(row => String(row.layout_id ?? '').trim());
+  const layoutIds = definedLayouts.map(row => row.layout_id);
   const corridors = [...new Set((p.layouts ?? []).map(row => row.corridor_id).filter(Boolean))];
   return h('div', { class: 'run-grid' },
+    definedLayouts.length ? h('div', { class: 'field run-wide' }, h('label', { class: 'field-label', for: 'r-layout-pick' }, h('span', null, '?????? ???? ?????? ?????????')), h('select', { id: 'r-layout-pick', 'data-run-layout-pick': '1' }, h('option', { value: '', selected: !d.layout_id }, '? ?????? ?????? (????? ? ?????? ?????? ?? ??????) ?'), ...definedLayouts.map(row => h('option', { value: row.layout_id, selected: d.layout_id === row.layout_id }, `${row.layout_id}${Number.isFinite(row.distance_m) ? ` ? ${num(row.distance_m)} m` : ''}`)))) : null,
     input('distance_m', 'فاصله آزموده‌شده', 'm', { inputmode: 'decimal', required: true }),
     input('layout_id', 'شناسه چیدمان', null, { list: 'run-layout-ids', placeholder: layoutIds.length ? 'از فهرست انتخاب کنید' : 'اختیاری' },
       layoutIds.length ? 'برای چیدمان‌های هم‌فاصله، شناسه لازم است.' : null),
@@ -182,11 +188,11 @@ export function runFields(ctx) {
     h('div', { class: 'run-wide' }, segmentedRun('quality', 'کیفیت اجرا', quality, d.quality, false)),
     segmentedRun('thermal', 'نتیجه حرارتی', outcome, checked ? d.thermal : 'unknown', !checked),
     segmentedRun('hydraulic', 'نتیجه هیدرولیکی', outcome, checked ? d.hydraulic : 'unknown', !checked),
-    checked && d.thermal === 'fail' ? h('div', { class: 'field run-wide' },
+    h('div', { class: 'field run-wide', id: 'r-fail-cause-wrap', hidden: !(checked && d.thermal === 'fail') },
       h('label', { class: 'field-label', for: 'r-thermal_fail_cause' }, h('span', null, 'علت رد حرارتی')),
       h('select', { id: 'r-thermal_fail_cause', 'data-run': 'thermal_fail_cause' },
         Object.entries(failCause).map(([value, label]) => h('option', { value, selected: d.thermal_fail_cause === value }, label))),
-      h('small', { class: 'help' }, 'اگر رد به‌دلیل چاه همسایه یا مرز بیرونی است، آن را مشخص کنید تا موتور روند فاصله را اشتباه برداشت نکند.')) : null,
+      h('small', { class: 'help' }, 'اگر رد به‌دلیل چاه همسایه یا مرز بیرونی است، آن را مشخص کنید تا موتور روند فاصله را اشتباه برداشت نکند.'),
     input('metric_value', spec ? `مقدار ${p.metric_name || 'شاخص حرارتی'}` : 'مقدار شاخص حرارتی', spec ? p.metric_unit : null,
       { inputmode: 'decimal', disabled: !checked || !spec },
       spec ? `حد: ${p.pass_if === 'lte' ? '≤' : '≥'} ${num(p.metric_limit)} ${p.metric_unit ?? ''}. اگر نتیجه حرارتی «نامعلوم» بماند، موتور آن را از این مقدار داوری می‌کند.`
@@ -197,7 +203,7 @@ export function runFields(ctx) {
     h('div', { class: 'field run-wide' },
       h('label', { class: 'field-label', for: 'r-note' }, h('span', null, 'یادداشت'), h('span', { class: 'unit' }, 'فقط برای شما')),
       h('textarea', { id: 'r-note', 'data-run': 'note', rows: 2, dir: 'auto', placeholder: 'مثلاً نام فایل مدل، دوره بحرانی یا مشاهده خاص' }, fmt(d.note))),
-    !checked ? h('p', { class: 'run-wide hint' }, 'اجرای نامعتبر یا بررسی‌نشده نتیجه پاس/رد یا مقدار کمّی نمی‌پذیرد؛ موتور آن را «حل‌نشده» در نظر می‌گیرد، نه شکست.') : null);
+    !checked ? h('p', { class: 'run-wide hint' }, 'اجرای نامعتبر یا بررسی‌نشده نتیجه پاس/رد یا مقدار کمّی نمی‌پذیرد؛ موتور آن را «حل‌نشده» در نظر می‌گیرد، نه شکست.') : null));
 }
 
 export function historyTable(ctx) {
